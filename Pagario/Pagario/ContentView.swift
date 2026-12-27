@@ -39,7 +39,6 @@ struct ContentView: View {
                     if store.subs.isEmpty {
                         ScrollView { start.padding(16) }
                     } else {
-                        controls
                         rows
                     }
                 }
@@ -56,6 +55,7 @@ struct ContentView: View {
         .tint(Color.primary)
         #if DEBUG
         .task { // para grabar la animación desde la línea de comandos
+            if ProcessInfo.processInfo.arguments.contains("-edit") { editing = blank("Netflix") }
             guard ProcessInfo.processInfo.arguments.contains("-flip") else { return }
             for step in [1, -1] {
                 try? await Task.sleep(for: .seconds(4))
@@ -136,7 +136,7 @@ struct ContentView: View {
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
             Button("Usar las mías") { deleted = nil; selected = nil; store.endDemo() }
-                .buttonStyle(.bordered).fixedSize()
+                .font(.subheadline.weight(.medium)).glassButton().fixedSize()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 16)
@@ -156,9 +156,16 @@ struct ContentView: View {
             .compositingGroup() // una sola sombra para toda la hoja, no una por número
             .shadow(color: .black.opacity(0.12), radius: 14, y: 8)
             .overlay(alignment: .top) { Rings() }
+            .overlay(alignment: .topTrailing) {
+                MonthControls(showsToday: (flip?.under ?? month) != today.monthStart,
+                              onMove: { move(to: month.adding(months: $0)) },
+                              onToday: { move(to: today) })
+                    .padding(.top, 14).padding(.trailing, 10)
+                    .dynamicTypeSize(...DynamicTypeSize.xLarge)
+            }
             .overlay {
                 if let f = flip {
-                    CurlingPage(forward: f.forward) { finish(f) } page: { page(f.page, cell) }
+                    CurlingPage(forward: f.forward) { finish(f) } page: { page(f.page, cell, prints: true) }
                         .id(f.id)
                 }
             }
@@ -170,11 +177,9 @@ struct ContentView: View {
             .padding(.horizontal, 16).padding(.top, 24).padding(.bottom, 18)
     }
 
-    private func page(_ m: Day, _ cell: CGFloat) -> CalendarPage {
+    private func page(_ m: Day, _ cell: CGFloat, prints: Bool = false) -> CalendarPage {
         CalendarPage(month: m, today: today, charges: charges(in: m), selected: selected, pops: pops, cellHeight: cell,
-                     price: price, onSelect: select,
-                     onMove: { move(to: month.adding(months: $0)) },
-                     onToday: { move(to: today) })
+                     price: price, printsControls: prints, onSelect: select)
     }
 
     private func select(_ day: Day) {
@@ -203,25 +208,10 @@ struct ContentView: View {
 
     // MARK: Lista
 
-    private var controls: some View {
-        HStack {
-            Picker("Mostrar", selection: $scope) {
-                Text(selected?.text("dMMMM") ?? (isCurrent ? "Este mes" : month.text("MMMM").capitalized)).tag(Scope.month)
-                Text("Todas (\(store.subs.count))").tag(Scope.all)
-            }
-            .pickerStyle(.segmented).labelsHidden()
-            Menu {
-                Picker("Ordenar", selection: $order) { ForEach(Order.allCases, id: \.self) { Text($0.rawValue) } }
-            } label: { Image(systemName: "arrow.up.arrow.down").frame(width: 44, height: 44) }
-                .accessibilityLabel("Ordenar")
-        }
-        .padding(.leading, 16).padding(.trailing, 6)
-    }
-
     private var rows: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) { rowList }
-                .padding(.horizontal, 16).padding(.top, 6).padding(.bottom, 24)
+                .padding(.horizontal, 16).padding(.top, 6).padding(.bottom, 12)
                 .onGeometryChange(for: Bool.self) { $0.frame(in: .scrollView).minY < -1 } action: { scrolled = $0 }
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { listHeight = $0 }
@@ -229,10 +219,14 @@ struct ContentView: View {
         .mask {
             VStack(spacing: 0) {
                 LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: 10)
-                Color.black
-                LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 24)
+                Color.black.ignoresSafeArea(edges: .bottom)
             }
-            .ignoresSafeArea()
+        }
+        // La lista sigue por debajo de la barra, y el cristal deja verla.
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            ListBar(scope: $scope, order: $order,
+                    monthTitle: selected?.text("dMMMM") ?? (isCurrent ? "Este mes" : month.text("MMMM").capitalized),
+                    count: store.subs.count)
         }
     }
 
@@ -299,7 +293,7 @@ struct ContentView: View {
             Button(s.isPaused ? "Reanudar" : "Pausar", systemImage: s.isPaused ? "play" : "pause") { var c = s; c.isPaused.toggle(); store.save(c) }
             Button("Eliminar", systemImage: "trash", role: .destructive) { remove(s) }
         }
-        .scrollTransition(.interactive) { [reduceMotion] view, phase in
+        .scrollTransition(topLeading: .interactive, bottomTrailing: .identity) { [reduceMotion] view, phase in
             view.blur(radius: phase.isIdentity || reduceMotion ? 0 : 6)
                 .opacity(phase.isIdentity ? 1 : 0.1)
         }
@@ -332,7 +326,7 @@ struct ContentView: View {
                     }
                 }
             }
-            Button("Ver un ejemplo") { store.startDemo() }.buttonStyle(.bordered)
+            Button("Ver un ejemplo") { store.startDemo() }.glassButton()
         }
         .buttonStyle(.borderless)
     }
@@ -353,7 +347,9 @@ struct ContentView: View {
                 Spacer()
                 Button("Deshacer") { store.save(s); deleted = nil }.fontWeight(.bold)
             }
-            .padding().background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12)).padding(.horizontal)
+            .padding(.horizontal, 20).frame(minHeight: 52)
+            .glass(in: Capsule())
+            .padding(.horizontal, 20).padding(.bottom, 6)
             .task(id: s.id) {
                 try? await Task.sleep(for: .seconds(8))
                 if !Task.isCancelled { withAnimation { deleted = nil } }

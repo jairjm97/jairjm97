@@ -21,4 +21,5 @@ Los datos se guardan solo en el dispositivo. No hay servidor ni conversión entr
 - `Store.swift`: lectura y guardado en JSON.
 - `Reminders.swift`: avisos locales. iOS admite 64 pendientes, así que se programan los 60 más cercanos y se renuevan al abrir la app.
 - `ContentView.swift`, `CalendarPage.swift` y `EditView.swift`: pantallas.
+- `Glass.swift`: controles de Liquid Glass (iOS 26 y Xcode 26); en versiones anteriores usan un material translúcido.
 - `PageCurl.metal` y `PageCurl.swift`: la hoja que se enrolla al cambiar de mes. Con *Reducir movimiento* activado no se anima.

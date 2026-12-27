@@ -14,9 +14,9 @@ struct CalendarPage: View {
     let pops: [Day: Int]
     let cellHeight: CGFloat
     let price: (Subscription) -> String
+    /// Solo la hoja que gira lleva los controles impresos; en reposo son de cristal y van encima.
+    let printsControls: Bool
     let onSelect: (Day) -> Void
-    let onMove: (Int) -> Void
-    let onToday: () -> Void
 
     private var first: Day { let p = month.parts; return Day(p.y, p.m, 1) }
     private var last: Day { let p = month.parts; return Day(p.y, p.m + 1, 0) }
@@ -52,18 +52,16 @@ struct CalendarPage: View {
 
     private var title: some View {
         HStack(spacing: 0) {
-            Text(first.text("MMMM").capitalized).fontWeight(.heavy)
-            Text(" " + String(first.parts.y)).fontWeight(.medium).foregroundStyle(.secondary)
-            Spacer()
-            if !(first <= today && today <= last) {
-                Button("Hoy", action: onToday).font(.body.weight(.medium)).padding(.horizontal, 8).frame(minHeight: 44)
-            }
-            Button { onMove(-1) } label: { Image(systemName: "chevron.left") }.accessibilityLabel("Mes anterior")
-            Button { onMove(1) } label: { Image(systemName: "chevron.right") }.accessibilityLabel("Mes siguiente")
+            (Text(first.text("MMMM").capitalized).fontWeight(.heavy)
+                + Text(" " + String(first.parts.y)).fontWeight(.medium).foregroundStyle(.secondary))
+                .lineLimit(1).minimumScaleFactor(0.6)
+            Spacer(minLength: 8)
+            PrintedMonthControls(showsToday: !(first <= today && today <= last))
+                .opacity(printsControls ? 1 : 0) // reserva el sitio de los de cristal
+                .accessibilityHidden(true)
         }
         .font(.title3)
         .padding(.leading, 8)
-        .buttonStyle(CircleButtonStyle())
     }
 
     @ViewBuilder private func cell(_ day: Day, _ list: [Charge]) -> some View {
