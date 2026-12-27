@@ -54,6 +54,15 @@ struct ContentView: View {
             }
         }
         .tint(Color.primary)
+        #if DEBUG
+        .task { // para grabar la animación desde la línea de comandos
+            guard ProcessInfo.processInfo.arguments.contains("-flip") else { return }
+            for step in [1, -1] {
+                try? await Task.sleep(for: .seconds(4))
+                move(to: month.adding(months: step))
+            }
+        }
+        #endif
         .sensoryFeedback(.impact(weight: .light), trigger: month)
         .sheet(item: $editing) { s in
             EditView(sub: s, isNew: !store.subs.contains { $0.id == s.id }, onDelete: remove)
@@ -93,6 +102,7 @@ struct ContentView: View {
             Text(dueT[0])
                 .font(.system(size: 50, weight: .heavy))
                 .monospacedDigit().lineLimit(1).minimumScaleFactor(0.4)
+                .frame(height: 56, alignment: .leading)
                 .contentTransition(reduceMotion ? .opacity : .numericText()) // ruedan solo los dígitos que cambian
                 .accessibilityIdentifier("total")
             ForEach(dueT.dropFirst(), id: \.self) { Text("+ \($0)").font(.headline) }
@@ -121,13 +131,15 @@ struct ContentView: View {
     }
 
     private var demoBanner: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Estás viendo un ejemplo con precios inventados. Nada de esto se guarda.").font(.subheadline)
-            Button("Empezar con las mías") { deleted = nil; selected = nil; store.endDemo() }
-                .buttonStyle(.bordered)
+        HStack(spacing: 12) {
+            Text("Ejemplo con precios inventados. No se guarda.").font(.footnote).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            Button("Usar las mías") { deleted = nil; selected = nil; store.endDemo() }
+                .buttonStyle(.bordered).fixedSize()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 16).padding(.vertical, 8)
+        .padding(.horizontal, 16)
     }
 
     // MARK: Calendario
@@ -141,6 +153,7 @@ struct ContentView: View {
                         .padding(.horizontal, y / 2).offset(y: y)
                 }
             }
+            .compositingGroup() // una sola sombra para toda la hoja, no una por número
             .shadow(color: .black.opacity(0.12), radius: 14, y: 8)
             .overlay(alignment: .top) { Rings() }
             .overlay {

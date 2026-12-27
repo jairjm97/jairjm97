@@ -109,10 +109,11 @@ struct CalendarPage: View {
                 if day < today { Image(systemName: "checkmark").font(.system(size: 7, weight: .heavy)).foregroundStyle(.green) }
                 Text("\(day.parts.d)").font(.system(size: 11, weight: .bold)).foregroundStyle(day == today ? Color.paper : Color.primary)
             }
+            .fixedSize() // el día nunca se recorta
             .padding(.horizontal, 3).padding(.vertical, 1)
             .background(day == today ? Color.primary : Color.paper, in: RoundedRectangle(cornerRadius: 5))
             .shadow(color: .black.opacity(0.2), radius: 1, y: 1)
-            .offset(x: 8, y: 5)
+            .offset(x: 11, y: 6)
         }
         .keyframeAnimator(initialValue: 1.0, trigger: pops[day] ?? 0) { view, scale in
             view.scaleEffect(scale)
