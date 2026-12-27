@@ -16,6 +16,7 @@ private struct CurlEffect: ViewModifier, Animatable {
         content
             .padding(EdgeInsets(top: top, leading: side, bottom: side, trailing: side))
             .background(Color.black.opacity(0.004)) // hace que la capa incluya el margen
+            .drawingGroup() // una sola imagen: si no, cada número se enrolla por su cuenta
             .visualEffect { view, proxy in
                 view.layerEffect(
                     ShaderLibrary.pageCurl(
@@ -45,10 +46,15 @@ struct CurlingPage<Page: View>: View {
 
     var body: some View {
         page
-            .modifier(CurlEffect(progress: progress, back: scheme == .dark ? Color(hex: 0x3D3D3D) : Color(hex: 0xF9F9F6)))
+            .modifier(CurlEffect(progress: progress, back: scheme == .dark ? Color(hex: 0x3D3D3D) : Color(hex: 0xFBFBFB)))
             .allowsHitTesting(false)
             .accessibilityHidden(true)
             .onAppear {
+                #if DEBUG
+                // "-curl 0.4" deja la hoja quieta a medio camino, para revisarla en una captura.
+                let fixed = UserDefaults.standard.double(forKey: "curl")
+                if fixed > 0 { progress = fixed; return }
+                #endif
                 withAnimation(.easeInOut(duration: 0.78)) { progress = forward ? 1 : 0 } completion: { done() }
             }
     }

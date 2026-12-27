@@ -39,7 +39,7 @@ static float2 widen(float2 p, float z, float width) {
         float z = x > 0 ? r * (1 + sqrt(max(0.0, 1 - x * x / (r * r)))) : 2 * r;
         half a = pageColor(layer, widen(p, z, W) + n * (c + d - t), page).a;
         if (a > 0.01h) {
-            float s = x > 0 ? mix(1.0, 0.76, (x / r) * (x / r)) : 1 - 0.1 * smoothstep(0.0, H * 0.5, -x);
+            float s = x > 0 ? mix(1.0, 0.76, (x / r) * (x / r)) : 1 - 0.05 * smoothstep(0.0, H * 0.5, -x);
             return half4(back.rgb * half(s), 1) * a;
         }
         // Anverso: plano, o empezando a subir por el cilindro.
