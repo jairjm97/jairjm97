@@ -51,6 +51,9 @@ struct Day: Hashable, Comparable, Codable {
         return Day(p.y, p.m + k, min(p.d, last))
     }
 
+    var monthStart: Day { let p = parts; return Day(p.y, p.m, 1) }
+    var monthEnd: Day { let p = parts; return Day(p.y, p.m + 1, 0) }
+
     func text(_ template: String) -> String {
         let f = DateFormatter()
         f.locale = Locale(identifier: "es")

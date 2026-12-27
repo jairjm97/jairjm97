@@ -14,6 +14,11 @@ final class LogicTests: XCTestCase {
         XCTAssertEqual(Day(local: Day(2026, 12, 27).localDate), Day(2026, 12, 27))
     }
 
+    func testMonthBounds() {
+        XCTAssertEqual(Day(2028, 2, 17).monthStart, Day(2028, 2, 1))
+        XCTAssertEqual(Day(2028, 2, 17).monthEnd, Day(2028, 2, 29))
+    }
+
     func testMonthEndIsClamped() {
         XCTAssertEqual(sub(Day(2026, 1, 31)).charges(from: Day(2026, 2, 1), to: Day(2026, 4, 30)),
                        [Day(2026, 2, 28), Day(2026, 3, 31), Day(2026, 4, 30)])

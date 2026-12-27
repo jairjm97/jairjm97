@@ -15,4 +15,5 @@ Los datos se guardan solo en el dispositivo. No hay servidor ni conversión entr
 - `Models.swift`: días, ciclos de cobro y dinero.
 - `Store.swift`: lectura y guardado en JSON.
 - `Reminders.swift`: avisos locales. iOS admite 64 pendientes, así que se programan los 60 más cercanos y se renuevan al abrir la app.
-- `ContentView.swift` y `EditView.swift`: pantallas.
+- `ContentView.swift`, `CalendarPage.swift` y `EditView.swift`: pantallas.
+- `PageCurl.metal` y `PageCurl.swift`: la hoja que se enrolla al cambiar de mes. Con *Reducir movimiento* activado no se anima.
