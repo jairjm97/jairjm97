@@ -29,7 +29,7 @@ struct CalendarPage: View {
             HStack(spacing: 0) {
                 ForEach(["Lu", "Ma", "Mi", "Ju", "Vi", "Sá", "Do"], id: \.self) { d in
                     Text(d).font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(d == "Do" ? Color.red : Color.secondary)
+                        .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity)
                 }
             }
@@ -39,7 +39,7 @@ struct CalendarPage: View {
                     HStack(spacing: 0) {
                         ForEach(0..<7, id: \.self) { i in
                             let day = first + (week * 7 + i - offset)
-                            cell(day, byDay[day] ?? [], sunday: i == 6)
+                            cell(day, byDay[day] ?? [])
                         }
                     }
                 }
@@ -66,7 +66,7 @@ struct CalendarPage: View {
         .buttonStyle(CircleButtonStyle())
     }
 
-    @ViewBuilder private func cell(_ day: Day, _ list: [Charge], sunday: Bool) -> some View {
+    @ViewBuilder private func cell(_ day: Day, _ list: [Charge]) -> some View {
         if day < first || day > last {
             Text("\(day.parts.d)").font(.system(size: 16)).foregroundStyle(.tertiary)
                 .frame(maxWidth: .infinity).frame(height: cellHeight)
@@ -74,7 +74,7 @@ struct CalendarPage: View {
         } else {
             Button { onSelect(day) } label: {
                 Group {
-                    if list.isEmpty { number(day, sunday: sunday) } else { tile(day, list) }
+                    if list.isEmpty { number(day) } else { tile(day, list) }
                 }
                 .frame(maxWidth: .infinity).frame(height: cellHeight)
                 .background(selected == day ? Color(uiColor: .secondarySystemFill) : .clear, in: RoundedRectangle(cornerRadius: 8))
@@ -86,12 +86,12 @@ struct CalendarPage: View {
         }
     }
 
-    private func number(_ day: Day, sunday: Bool) -> some View {
+    private func number(_ day: Day) -> some View {
         Text("\(day.parts.d)")
             .font(.system(size: 16, weight: .semibold)).monospacedDigit()
-            .foregroundStyle(day == today ? Color.white : sunday ? Color.red : Color.primary)
+            .foregroundStyle(day == today ? Color(uiColor: .systemBackground) : Color.primary)
             .frame(width: 28, height: 28)
-            .background(day == today ? Color.brand : Color.clear, in: Circle())
+            .background(day == today ? Color.primary : Color.clear, in: Circle())
     }
 
     /// Iconos algo torcidos, como pegatinas, con el día en la esquina.
@@ -107,10 +107,10 @@ struct CalendarPage: View {
         .overlay(alignment: .bottomTrailing) {
             HStack(spacing: 1) {
                 if day < today { Image(systemName: "checkmark").font(.system(size: 7, weight: .heavy)).foregroundStyle(.green) }
-                Text("\(day.parts.d)").font(.system(size: 11, weight: .bold)).foregroundStyle(day == today ? Color.red : Color.primary)
+                Text("\(day.parts.d)").font(.system(size: 11, weight: .bold)).foregroundStyle(day == today ? Color.paper : Color.primary)
             }
             .padding(.horizontal, 3).padding(.vertical, 1)
-            .background(Color.paper, in: RoundedRectangle(cornerRadius: 5))
+            .background(day == today ? Color.primary : Color.paper, in: RoundedRectangle(cornerRadius: 5))
             .shadow(color: .black.opacity(0.2), radius: 1, y: 1)
             .offset(x: 8, y: 5)
         }

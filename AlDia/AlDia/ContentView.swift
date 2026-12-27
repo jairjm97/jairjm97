@@ -47,9 +47,6 @@ struct ContentView: View {
             .background(Color(uiColor: .systemBackground))
             .navigationTitle("Al día")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(Color.brand, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
-            .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Button("Añadir", systemImage: "plus") { editing = blank() }
@@ -91,7 +88,7 @@ struct ContentView: View {
         let yearT = totals(store.subs.filter { !$0.isPaused }.map { ($0.cycle.perYear($0.price), $0.currency) })
         return VStack(alignment: .leading, spacing: 0) {
             Text(current ? "Por pagar en \(name)" : m < today ? "Cobrado en \(name)" : "Se cobrará en \(name)")
-                .font(.headline)
+                .font(.subheadline.weight(.medium)).foregroundStyle(.secondary)
                 .contentTransition(.opacity)
             Text(dueT[0])
                 .font(.system(size: 50, weight: .heavy))
@@ -106,16 +103,14 @@ struct ContentView: View {
             .padding(.top, 6)
         }
         .animation(.snappy(duration: 0.5), value: dueT + [name])
-        .foregroundStyle(.white)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 16).padding(.bottom, 14)
-        .background(Color.brand)
+        .padding(.horizontal, 16).padding(.bottom, 8)
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 
     private func fact(_ title: String, _ values: [String]) -> some View {
         VStack(alignment: .leading) {
-            Text(title).font(.subheadline)
+            Text(title).font(.subheadline).foregroundStyle(.secondary)
             ForEach(values, id: \.self) { Text($0).font(.headline).monospacedDigit() }
         }
         .accessibilityElement(children: .combine)
