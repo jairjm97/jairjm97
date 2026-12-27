@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct AlDiaApp: App {
+struct PagarioApp: App {
     @State private var store = Store()
 
     var body: some Scene {

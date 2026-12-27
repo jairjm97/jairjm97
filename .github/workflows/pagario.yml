@@ -1,0 +1,54 @@
+name: Pagario (iOS)
+on:
+  push:
+    paths: ['Pagario/**', '.github/workflows/pagario.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: Pagario
+    steps:
+      - uses: actions/checkout@v4
+      - name: Herramientas de Metal (Xcode 26 las descarga aparte)
+        run: |
+          xcodebuild -version
+          xcrun metal --version || xcodebuild -downloadComponent MetalToolchain
+      - name: Compilar y probar
+        run: |
+          set -o pipefail
+          UDID=$(xcrun simctl list devices available -j | jq -r '[.devices|to_entries[]|select(.key|contains("iOS"))|.value[]|select(.name|test("^iPhone 1[67]$"))]|last|.udid')
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcodebuild test -project Pagario.xcodeproj -scheme Pagario -destination "id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO | grep -E "error:|warning:|Test Case|Executed|\*\* "
+      - name: Capturas
+        run: |
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID"
+          xcrun simctl install "$UDID" build/Build/Products/Debug-iphonesimulator/Pagario.app
+          mkdir -p shots
+          for look in light dark; do
+            xcrun simctl ui "$UDID" appearance $look
+            xcrun simctl launch --terminate-running-process "$UDID" com.jairjm97.pagario -demo
+            sleep 6
+            xcrun simctl io "$UDID" screenshot shots/$look.png
+          done
+          xcrun simctl ui "$UDID" appearance light
+          xcrun simctl launch --terminate-running-process "$UDID" com.jairjm97.pagario
+          sleep 5
+          xcrun simctl io "$UDID" screenshot shots/inicio.png
+          xcrun simctl io "$UDID" recordVideo --codec h264 shots/hoja.mp4 & REC=$!
+          sleep 3
+          xcrun simctl launch --terminate-running-process "$UDID" com.jairjm97.pagario -demo -flip
+          sleep 14
+          kill -INT $REC; wait $REC || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: capturas-${{ matrix.os }}
+          path: Pagario/shots

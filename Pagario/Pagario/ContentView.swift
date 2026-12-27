@@ -45,7 +45,7 @@ struct ContentView: View {
                 }
             }
             .background(Color(uiColor: .systemBackground))
-            .navigationTitle("Al día")
+            .navigationTitle("Pagario")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
@@ -68,7 +68,7 @@ struct ContentView: View {
             EditView(sub: s, isNew: !store.subs.contains { $0.id == s.id }, onDelete: remove)
         }
         .safeAreaInset(edge: .bottom) { undoBar }
-        .alert("Al día", isPresented: Binding(get: { store.errorText != nil }, set: { if !$0 { store.errorText = nil } })) {
+        .alert("Pagario", isPresented: Binding(get: { store.errorText != nil }, set: { if !$0 { store.errorText = nil } })) {
             Button("Entendido") {}
         } message: { Text(store.errorText ?? "") }
         .onChange(of: phase, initial: true) {

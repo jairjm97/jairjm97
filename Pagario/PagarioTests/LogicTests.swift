@@ -1,5 +1,5 @@
 import XCTest
-@testable import AlDia
+@testable import Pagario
 
 final class LogicTests: XCTestCase {
     private func sub(_ a: Day, _ c: Cycle = .month, remind: Int? = 1) -> Subscription {
